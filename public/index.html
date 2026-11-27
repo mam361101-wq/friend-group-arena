@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Friend Group Arena</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ MAIN MENU ============ -->
+  <section id="menu" class="screen active">
+    <div class="menu-bg"><div class="orb orb1"></div><div class="orb orb2"></div><div class="grid"></div></div>
+    <div class="menu-inner">
+      <div class="logo">
+        <div class="logo-small">ANIME BATTLE · FRIEND GROUP EDITION</div>
+        <h1>FRIEND GROUP<br><span>ARENA</span></h1>
+        <div class="logo-line"></div>
+        <p>Five fighters. One arena. No mercy.</p>
+      </div>
+
+      <div class="menu-card glass">
+        <label class="field-label">YOUR NAME</label>
+        <input id="nameInput" maxlength="16" placeholder="Enter your fighter name" autocomplete="off">
+
+        <label class="field-label"> MODE</label>
+        <div class="mode-pick">
+          <button class="mode-btn active" data-mode="1v1"><b>1v1 DUEL</b><small>Head-to-head</small></button>
+          <button class="mode-btn" data-mode="ffa"><b>FREE FOR ALL</b><small>Up to 5 fighters</small></button>
+        </div>
+
+        <div class="menu-actions">
+          <button id="createBtn" class="big-btn primary">CREATE ROOM</button>
+          <div class="join-row">
+            <input id="codeInput" maxlength="5" placeholder="ROOM CODE" autocomplete="off">
+            <button id="joinBtn" class="big-btn ghost">JOIN</button>
+          </div>
+        </div>
+        <div id="menuError" class="err"></div>
+      </div>
+
+      <button id="howBtn" class="text-btn">HOW TO PLAY / CONTROLS ▾</button>
+      <div id="how" class="how glass hidden">
+        <div class="how-grid">
+          <div><b>PC</b><span>A/D or ←/→ move · W/Space jump (double-jump) · Shift sprint</span>
+          <span>J or Left-Click M1 (5-hit combo · hold W/Space on hit 5 to launch)</span>
+          <span>K block · L dash (4 directions) · 1–4 skills · G awakening</span></div>
+          <div><b>MOBILE</b><span>Left stick to move · right-side buttons for jump, dash, block, M1, skills 1–4 and awakening.</span>
+          <span>Dash uses the stick direction, so you can dash forward, back, left, right, up or down.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LOBBY / CHARACTER SELECT ============ -->
+  <section id="lobby" class="screen">
+    <div class="menu-bg"><div class="orb orb3"></div><div class="grid"></div></div>
+    <div class="lobby-inner">
+      <div class="lobby-head">
+        <button id="backBtn" class="text-btn">‹ LEAVE</button>
+        <div class="room-code-box"><small>ROOM CODE</small><b id="roomCode">-----</b><button id="copyBtn" class="copy-btn">COPY</button></div>
+        <div id="lobbyMode" class="mode-tag">1v1 DUEL</div>
+      </div>
+
+      <div class="lobby-body">
+        <div class="roster-panel glass">
+          <h2>FIGHTERS</h2>
+          <div id="lobbyPlayers" class="lobby-players"></div>
+          <div class="lobby-settings">
+            <button id="lobbyModeBtn" class="small-btn">MODE: <span id="lobbyModeLabel">1v1</span></button>
+            <button id="readyBtn" class="small-btn ready">READY UP</button>
+            <button id="startBtn" class="big-btn primary hidden">START MATCH</button>
+            <p id="lobbyHint" class="hint">Pick your fighter and ready up.</p>
+          </div>
+        </div>
+
+        <div class="select-panel">
+          <h2>CHOOSE YOUR FIGHTER</h2>
+          <div id="charGrid" class="char-grid"></div>
+          <div id="charDetail" class="char-detail glass"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MATCH ============ -->
+  <section id="match" class="screen">
+    <canvas id="game" width="1280" height="720"></canvas>
+    <div id="damageVignette"></div>
+
+    <div id="hudTop" class="hud-top">
+      <div id="hudTimer" class="timer">3:00</div>
+      <div id="hudNames" class="hud-names"></div>
+    </div>
+
+    <div id="awakenBanner" class="awaken-banner hidden">
+      <div class="awaken-name"></div><div class="awaken-quote"></div>
+    </div>
+    <div id="centerCall" class="center-call"></div>
+    <div id="announce" class="announce"></div>
+
+    <div id="playerHud" class="player-hud">
+      <div class="ph-left">
+        <div class="ph-name"></div>
+        <div class="bar hp"><div class="fill"></div><span class="bar-text"></span></div>
+        <div class="bar guard"><div class="fill"></div><span class="bar-text">GUARD</span></div>
+        <div class="bar awakening"><div class="fill"></div><span class="bar-text">AWAKENING</span><b class="ready-prompt">[G] AWAKEN</b></div>
+        <div class="dash-ind"><span>DASH</span><b id="dashCd">READY</b></div>
+      </div>
+      <div class="ph-skills"></div>
+    </div>
+
+    <div id="comboCounter" class="combo-counter hidden"><b>0</b><span>HIT COMBO</span></div>
+
+    <div id="touch" class="touch hidden">
+      <div id="stick" class="stick"><div id="stickKnob" class="stick-knob"></div></div>
+      <div class="touch-right">
+        <div class="touch-row"><button data-bit="block" class="tbtn small">BLOCK</button><button data-bit="sprint" class="tbtn small">RUN</button><button data-bit="awaken" class="tbtn awaken">G</button></div>
+        <div class="touch-row"><button data-bit="s1" class="tbtn skill">1</button><button data-bit="s2" class="tbtn skill">2</button><button data-bit="s3" class="tbtn skill">3</button><button data-bit="s4" class="tbtn skill">4</button></div>
+        <div class="touch-row"><button data-bit="jump" class="tbtn">JUMP</button><button data-bit="dash" class="tbtn">DASH</button><button data-bit="m1" class="tbtn attack">M1</button></div>
+      </div>
+    </div>
+    <button id="quitBtn" class="quit-btn">QUIT</button>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="result" class="screen">
+    <div class="menu-bg"><div class="orb orb2"></div><div class="grid"></div></div>
+    <div class="result-inner glass">
+      <div class="result-kicker">MATCH COMPLETE</div>
+      <h1 id="resultWinner">WINNER</h1>
+      <div id="resultStats" class="result-stats"></div>
+      <div class="result-actions">
+        <button id="rematchBtn" class="big-btn primary">REMATCH</button>
+        <button id="swapBtn" class="big-btn ghost">CHANGE FIGHTER</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="toast" class="toast"></div>
+</div>
+
+<script src="/shared/data.js"></script>
+<script src="/js/audio.js"></script>
+<script src="/js/net.js"></script>
+<script src="/js/input.js"></script>
+<script src="/js/render.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>
